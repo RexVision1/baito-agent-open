@@ -1,0 +1,28 @@
+# バイト先用AIエージェント 本体（バックエンド）の実行に使うライブラリ。版を固定する（上げるときは開発用PCで試験を通してから）。
+# Python 3.12 以上（tomllib を使う）。
+
+# 画面と API（基本設計書 1章：FastAPI + Jinja2）
+fastapi==0.115.12
+starlette==0.46.2
+uvicorn==0.34.2
+Jinja2==3.1.6
+python-multipart==0.0.20
+
+# データベース（SQLite + SQLAlchemy）
+SQLAlchemy==2.0.36
+
+# パスワード・暗証番号のハッシュ（bcrypt）、顔の特徴量の暗号化
+bcrypt==4.2.1
+cryptography==44.0.3
+
+# 顔の検出・目の開閉（OpenCV の YuNet・Haar 分類器）、SFace
+numpy==2.2.6
+opencv-python-headless==4.11.0.86
+
+# InsightFace の ArcFace（w600k_r50.onnx）を動かす。GPU で動かすときは、CUDA 12 と cuDNN 9 を入れてから
+# onnxruntime の代わりに onnxruntime-gpu==1.20.1 を入れる（両方を同時に入れない）
+onnxruntime==1.20.1
+
+# 取り込みフォルダ（詳細設計書 8章）：Excel のテンプレートの作成と読み取り、フォルダの見張り
+openpyxl==3.1.5
+watchdog==6.0.0

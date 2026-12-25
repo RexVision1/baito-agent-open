@@ -1,0 +1,26 @@
+{% extends "admin/base.html" %}
+{% block title %}打刻端末{% endblock %}
+{% block content %}
+<h1>打刻端末</h1>
+<p>打刻端末を追加するときは、その端末のブラウザで <code>/kiosk</code> を開き、端末名と店長パスワードを入力します。</p>
+<table class="list">
+  <thead><tr><th>端末名</th><th>登録日時</th><th>最後に使った日時</th><th>状態</th><th></th></tr></thead>
+  <tbody>
+  {% for d in devices %}
+    <tr class="{{ '' if d.active else 'inactive' }}">
+      <td>{{ d.name }}</td>
+      <td>{{ d.created_at[:16] | replace('T', ' ') }}</td>
+      <td>{{ (d.last_seen_at or '')[:16] | replace('T', ' ') }}</td>
+      <td>{{ '使用中' if d.active else '取り消し済み' }}</td>
+      <td>{% if d.active %}
+        <form method="post" action="/admin/devices/{{ d.id }}/disable" onsubmit="return confirm('{{ d.name }} の登録を取り消します。よろしいですか？')">
+          <input type="hidden" name="csrf" value="{{ session.csrf }}">
+          <button type="submit" class="link">登録を取り消す</button>
+        </form>{% endif %}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5">登録された打刻端末はありません。</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>お店の番台｜店舗管理</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">本文へ移動</a>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="#home">
+        <span class="brand-icon" aria-hidden="true">▦</span>
+        <span>お店の番台<small>店舗管理</small></span>
+      </a>
+      <nav aria-label="メインメニュー">
+        <a href="#home" data-page="home"><span aria-hidden="true">⌂</span>ホーム</a>
+        <a href="#shifts" data-page="shifts"><span aria-hidden="true">▦</span>シフト・勤怠</a>
+        <a href="#sales" data-page="sales"><span aria-hidden="true">▥</span>売上</a>
+        <a href="#consult" data-page="consult"><span aria-hidden="true">?</span>AIに相談</a>
+        <a class="staff-link" href="#staff" data-page="staff"><span aria-hidden="true">◷</span>スタッフ用</a>
+      </nav>
+      <div class="sidebar-footer">
+        <span class="local-mark" aria-hidden="true"></span>
+        <div>お店のパソコンで動作</div>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <span id="breadcrumb">店舗管理 / ホーム</span>
+        <span class="sample-label">見本データ</span>
+        <div id="store-date" class="date-line" aria-label="お店の日付"></div>
+      </header>
+      <main id="main" tabindex="-1">
+        <div id="connection" class="message error" role="alert" hidden>
+          <span>お店の情報を読み込めませんでした。</span>
+          <button id="reload" class="button secondary" type="button">再読み込み</button>
+        </div>
+        <p id="notice" class="message" role="status" hidden></p>
+
+        <section id="home" class="page">
+          <div class="hero">
+            <div>
+              <h1 tabindex="-1">今日のお店</h1>
+              <p>確認が必要なことと、お店の状況をまとめて見られます。</p>
+            </div>
+            <div class="hero-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+          </div>
+
+          <section class="section-block" aria-labelledby="attention-heading">
+            <div class="section-heading">
+              <h2 id="attention-heading">確認が必要なこと</h2>
+              <span class="count" id="alert-count"></span>
+            </div>
+            <div id="attention" class="stack"><p>読み込み中です。</p></div>
+            <details id="past-alerts" class="history" hidden>
+              <summary>確認待ち以外のお知らせ</summary>
+              <ul id="past-list"></ul>
+            </details>
+          </section>
+
+          <section class="section-block" aria-labelledby="overview-heading">
+            <div class="section-heading"><h2 id="overview-heading">お店の状況</h2></div>
+            <div class="overview-grid">
+              <article class="card summary-card">
+                <div class="card-heading">
+                  <span class="tile-icon" aria-hidden="true">▦</span>
+                  <div><h3>今日のシフト</h3><p id="shift-summary">読み込み中です。</p></div>
+                </div>
+                <div id="home-shifts" class="summary-list"></div>
+                <a class="card-link" href="#shifts">シフト・勤怠を見る <span aria-hidden="true">→</span></a>
+              </article>
+              <article class="card summary-card">
+                <div class="card-heading">
+                  <span class="tile-icon gold" aria-hidden="true">▥</span>
+                  <div><h3>先月の商品売上</h3><p id="sales-period"></p></div>
+                </div>
+                <div id="home-sales" class="summary-list"><p>読み込み中です。</p></div>
+                <a class="card-link" href="#sales">売上の内訳を見る <span aria-hidden="true">→</span></a>
+              </article>
+            </div>
+          </section>
+        </section>
+
+        <section id="shifts" class="page" hidden>
+          <div class="page-heading"><h1 tabindex="-1">シフト・勤怠</h1><p>選んだ日から7日間の勤務予定と打刻を確認できます。</p></div>
+          <form class="filter card" id="shift-filter">
+            <label id="shift-date-label" for="shift-date-open">最初の日</label>
+            <div class="filter-row">
+              <input id="shift-date" name="date" type="hidden">
+              <button id="shift-date-open" class="button secondary" type="button" aria-labelledby="shift-date-label shift-date-open" aria-haspopup="dialog" disabled>日付を選ぶ</button>
+              <button class="button primary">表示する</button>
+            </div>
+          </form>
+          <section class="card data-card" aria-labelledby="shift-heading">
+            <h2 id="shift-heading">勤務予定と打刻</h2>
+            <div id="shift-data" aria-live="polite"></div>
+          </section>
+          <section class="card data-card" aria-labelledby="wish-heading">
+            <h2 id="wish-heading">スタッフの休み希望</h2>
+            <div id="wish-data"></div>
+          </section>
+        </section>
+
+        <section id="sales" class="page" hidden>
+          <div class="page-heading"><h1 tabindex="-1">売上</h1><p>月ごとの売上と、商品別の内訳を確認できます。</p></div>
+          <form class="filter card" id="sales-filter">
+            <label for="sales-month">売上を見る月</label>
+            <div class="filter-row"><input id="sales-month" name="month" type="month" placeholder="例 2026-11" required><button class="button primary">表示する</button></div>
+          </form>
+          <section class="card data-card" aria-labelledby="sales-heading">
+            <h2 id="sales-heading">商品の売上</h2>
+            <div id="sales-data" aria-live="polite"></div>
+          </section>
+        </section>
+
+        <section id="consult" class="page" hidden>
+          <div class="page-heading"><h1 tabindex="-1">AIに相談</h1><p>お店のシフトや売上について聞けます。</p></div>
+          <div class="card data-card">
+            <div class="quick-questions" aria-label="質問例">
+              <button class="button secondary" type="button" data-question="今日のシフトを教えて">今日のシフトを教えて</button>
+              <button class="button secondary" type="button" data-question="今日の出勤状況を教えて">今日の出勤状況を教えて</button>
+              <button class="button secondary" type="button" data-question="先月の売上を教えて">先月の売上を教えて</button>
+            </div>
+            <form id="chat-form">
+              <label for="chat-input">質問を書く</label>
+              <textarea id="chat-input" name="message" rows="3" maxlength="1500" required></textarea>
+              <button class="button primary">質問を送る</button>
+            </form>
+            <div id="chat-log" class="chat-log" role="log" aria-label="AIとのやりとり"></div>
+          </div>
+          <section id="chat-pending" class="section-block" hidden>
+            <div class="section-heading"><h2>AIからの案</h2></div>
+            <div id="chat-proposals" class="stack"></div>
+          </section>
+        </section>
+
+        <section id="staff" class="page" hidden>
+          <div class="page-heading"><h1 tabindex="-1">スタッフ用</h1><p>出勤・退勤を記録したり、休みの希望を出したりできます。</p></div>
+          <div class="overview-grid">
+            <form id="punch-form" class="card data-card staff-form">
+              <h2>出勤・退勤</h2>
+              <label for="punch-name">自分の名前</label>
+              <select id="punch-name" name="staff_name" required></select>
+              <div class="actions">
+                <button class="button primary" name="kind" value="in">出勤を記録</button>
+                <button class="button secondary" name="kind" value="out">退勤を記録</button>
+              </div>
+              <p class="form-status" role="status" hidden></p>
+            </form>
+            <form id="wish-form" class="card data-card staff-form">
+              <h2>休みの希望</h2>
+              <label for="wish-name">自分の名前</label>
+              <select id="wish-name" name="staff_name" required></select>
+              <label for="wish-date">休みたい日</label>
+              <input id="wish-date" name="date" type="date" required>
+              <button class="button primary">希望を出す</button>
+              <p class="form-status" role="status" hidden></p>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <dialog id="shift-calendar" aria-labelledby="calendar-title">
+    <div class="dialog-content">
+      <h2 id="calendar-title">シフトを見る日を選ぶ</h2>
+      <div class="calendar-month">
+        <button id="calendar-prev" class="button secondary" type="button">前の月</button>
+        <h3 id="calendar-month-title" aria-live="polite"></h3>
+        <button id="calendar-next" class="button secondary" type="button">次の月</button>
+      </div>
+      <div class="calendar-weekdays" aria-hidden="true">
+        <span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span>
+      </div>
+      <div id="calendar-days" class="calendar-days" role="group" aria-labelledby="calendar-month-title"></div>
+      <div class="actions calendar-actions">
+        <button id="calendar-today" class="button secondary" type="button">今日を選ぶ</button>
+        <button id="calendar-close" class="button secondary" type="button">閉じる</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="decision" aria-labelledby="decision-title" aria-describedby="decision-summary">
+    <div class="dialog-content">
+      <h2 id="decision-title"></h2>
+      <p id="decision-summary"></p>
+      <p class="form-status" id="decision-error" role="alert" hidden></p>
+      <div class="actions dialog-actions">
+        <button type="button" class="button secondary" id="decision-back" autofocus>戻る</button>
+        <button type="button" class="button primary" id="decision-submit"></button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,27 @@
+{% extends "admin/base.html" %}
+{% block title %}打刻一覧{% endblock %}
+{% block content %}
+<h1>打刻一覧</h1>
+<form method="get" action="/admin/punches" class="row">
+  <label>日付<input type="date" name="day" value="{{ day }}"></label>
+  <button type="submit">表示</button>
+</form>
+<table class="list">
+  <thead><tr><th>時刻</th><th>氏名</th><th>種別</th><th>方法</th><th>端末</th><th>確認</th></tr></thead>
+  <tbody>
+  {% for p, s in rows %}
+    <tr class="{{ 'inactive' if p.voided }}">
+      <td>{{ p.at[11:16] }}</td>
+      <td>{{ s.name }}</td>
+      <td>{{ kinds.get(p.kind, p.kind) }}</td>
+      <td>{{ methods.get(p.method, p.method) }}</td>
+      <td>{{ devices.get(p.device_id, '―') }}</td>
+      <td>{% if p.voided %}無効{% elif p.needs_review %}<span class="warn">順序を確認</span>{% endif %}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6">この日の打刻はありません。</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="note">「順序を確認」は、出勤のない退勤などです。打刻の修正・シフトとの照合・月次集計は勤怠の本体側の画面で行います。</p>
+{% endblock %}

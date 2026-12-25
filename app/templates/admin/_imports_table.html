@@ -1,0 +1,24 @@
+{% set status_labels = {"waiting": "取り込み待ち", "done": "取り込み済み", "error": "エラー", "skipped": "取り込まなかった"} %}
+<table class="list">
+  <thead><tr><th>見つけた日時</th><th>フォルダ</th><th>ファイル</th><th>種類</th><th>状態</th><th>内容</th></tr></thead>
+  <tbody>
+  {% for x in items %}
+    <tr>
+      <td>{{ x.detected_at[5:16] | replace('T', ' ') | replace('-', '/') }}</td>
+      <td>{{ x.folder }}</td>
+      <td><a href="/admin/imports/{{ x.id }}">{{ x.file_name }}</a></td>
+      <td>{{ x.kind_label }}</td>
+      <td>{% if x.status == 'error' %}<span class="warn">{{ status_labels[x.status] }}</span>{% else %}{{ status_labels.get(x.status, x.status) }}{% endif %}</td>
+      <td>
+        {% if x.status == 'waiting' and x.summary %}
+          追加 {{ x.summary.new }}・更新 {{ x.summary.update }}{% if x.summary.error %}・<span class="warn">エラー行 {{ x.summary.error }}</span>{% endif %}
+        {% elif x.status == 'done' and x.result %}
+          追加 {{ x.result.new }}・更新 {{ x.result.update }}
+        {% elif x.error_detail %}{{ x.error_detail }}{% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6">{{ empty }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>

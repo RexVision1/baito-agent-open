@@ -1,0 +1,17 @@
+{% extends "admin/base.html" %}
+{% block title %}ホーム{% endblock %}
+{% block content %}
+<h1>ホーム</h1>
+
+<section class="card">
+  <h2>取り込み待ち{% if waiting %}（{{ waiting | length }}件）{% endif %}</h2>
+  {% with items = waiting, empty = "取り込み待ちのファイルはありません" %}{% include "admin/_imports_table.html" %}{% endwith %}
+  <p class="note">取り込みフォルダ：<code>{{ base_dir }}</code>。ファイルを入れると、ここに出ます。ファイル名を押すと中身を確かめて確定できます。</p>
+</section>
+
+<section class="card">
+  <h2>最近の取り込み</h2>
+  {% with items = recent, empty = "まだありません" %}{% include "admin/_imports_table.html" %}{% endwith %}
+  <p><a href="/admin/imports">取り込みの一覧へ</a></p>
+</section>
+{% endblock %}

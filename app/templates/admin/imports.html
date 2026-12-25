@@ -1,0 +1,12 @@
+{% extends "admin/base.html" %}
+{% block title %}取り込み{% endblock %}
+{% block content %}
+<h1>取り込み</h1>
+<p>取り込みフォルダ：<code>{{ base_dir }}</code></p>
+<form method="post" action="/admin/imports/scan" class="row">
+  <input type="hidden" name="csrf" value="{{ session.csrf }}">
+  <button type="submit">今すぐフォルダを確かめる</button>
+  <span class="note">ふだんはファイルを入れると自動で読み取ります（念のため5分ごとにも確かめます）</span>
+</form>
+{% with empty = "まだ取り込んだファイルはありません" %}{% include "admin/_imports_table.html" %}{% endwith %}
+{% endblock %}

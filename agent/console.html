@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>店長代行AI｜窓口コンソール</title>
+<style>
+  :root {
+    --g9: #173d30;
+    --g7: #24594a;
+    --g5: #3f8a6f;
+    --g1: #eef6f1;
+    --or: #d96b1f;
+    --or1: #fcebdc;
+    --ink: #1d2a25;
+    --mute: #52625b;
+    --line: #cfdcd5;
+    --red: #b83227;
+    --bg: #f5f8f6;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Hiragino Sans", "BIZ UDPGothic", "Meiryo", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+  }
+  header {
+    background: var(--g9);
+    color: #fff;
+    padding: 18px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  header h1 { margin: 0; font-size: 22px; }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 13px;
+  }
+  .pill {
+    background: rgba(255, 255, 255, 0.16);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  main {
+    max-width: 1120px;
+    margin: 20px auto 40px;
+    padding: 0 16px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 18px;
+  }
+  section.card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  section.card.wide { grid-column: 1 / -1; }
+  h2 {
+    margin: 0;
+    font-size: 18px;
+    color: var(--g9);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .hint { margin: 0; font-size: 13px; color: var(--mute); }
+  form.row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  input[type="text"], input[type="date"], select, textarea {
+    font: inherit;
+    font-size: 15px;
+    padding: 9px 11px;
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--ink);
+  }
+  input[type="text"], textarea { flex: 1 1 220px; }
+  button {
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 9px 14px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--g7);
+    color: #fff;
+    cursor: pointer;
+  }
+  button:hover { background: var(--g9); }
+  button.secondary { background: #e5eee9; color: var(--g9); }
+  button.secondary:hover { background: #d4e4dc; }
+  button.warn { background: var(--or); }
+  button.warn:hover { background: #b85614; }
+  button.danger { background: #f8dcd8; color: var(--red); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--g1);
+    color: var(--g7);
+    border: 1px solid var(--line);
+  }
+  .list { display: flex; flex-direction: column; gap: 10px; }
+  .item {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px;
+    background: #fbfdfb;
+  }
+  .item.alert {
+    border-color: var(--or);
+    background: var(--or1);
+  }
+  .item-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 6px;
+    font-size: 13px;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--g1);
+    color: var(--g7);
+  }
+  .badge.or { background: #fff; color: var(--or); border: 1px solid var(--or); }
+  .item-title { font-weight: 700; color: var(--g9); }
+  .item-body { margin: 4px 0 0; font-size: 14px; white-space: pre-wrap; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .status { font-size: 13px; color: var(--g7); min-height: 1.4em; }
+  .status.err { color: var(--red); }
+  details { border-top: 1px solid var(--line); padding-top: 10px; }
+  summary { cursor: pointer; font-weight: 700; font-size: 14px; color: var(--g7); }
+</style>
+</head>
+<body>
+<header>
+  <h1>店長代行AI｜窓口コンソール</h1>
+  <div class="meta">
+    <span class="pill" id="meta-backend">接続中...</span>
+    <span class="pill" id="meta-now">時刻: --</span>
+  </div>
+</header>
+
+<main>
+  <!-- 1. 見張り通知 & 確認カード -->
+  <section class="card wide">
+    <h2>
+      <span>見張り通知・確認カード</span>
+      <span class="row" style="display:flex;gap:6px;align-items:center">
+        <input type="date" id="forecast-date" aria-label="予測を見る日">
+        <button type="button" id="btn-alerts">通知を確認</button>
+      </span>
+    </h2>
+    <p class="hint">欠勤の疑い・発熱停止・混雑・人数不足を検知します。変更は「確定する」を押すまで実行されません。</p>
+    <div class="status" id="alerts-status"></div>
+    <div class="list" id="alerts-list"></div>
+  </section>
+
+  <!-- 2. ハイブリッド検索インデックス -->
+  <section class="card wide">
+    <h2>検索インデックス（FTS5 全文検索 ＋ ベクトル検索）</h2>
+    <p class="hint">2年分の営業記録（730日）とお店ルール文書を検索し、記録ID・対象日・出典を表示します。</p>
+    <form class="row" id="search-form">
+      <input type="text" id="search-q" placeholder="例：連続勤務は何日まで？ / 2024年12月19日 発熱" required>
+      <select id="search-mode" aria-label="検索方式">
+        <option value="hybrid">ハイブリッド（推奨）</option>
+        <option value="fts">全文検索（FTS5）</option>
+        <option value="vector">ベクトル検索</option>
+      </select>
+      <button type="submit">検索</button>
+    </form>
+    <div class="chips" id="search-samples"></div>
+    <div class="status" id="search-status"></div>
+    <div class="list" id="search-results"></div>
+
+    <details>
+      <summary>登録済みルール文書の一覧・追加（/api/admin/index/docs）</summary>
+      <form class="row" id="doc-form" style="margin-top:10px">
+        <input type="text" id="doc-title" placeholder="文書タイトル（例：店長メモ）" required>
+        <input type="text" id="doc-text" placeholder="本文（例：土曜夕方はレジ3人体制にする）" required>
+        <button type="submit" class="secondary">文書を登録</button>
+      </form>
+      <div class="status" id="doc-status"></div>
+      <div class="list" id="doc-list" style="margin-top:8px"></div>
+    </details>
+  </section>
+
+  <!-- 3. AIチャット -->
+  <section class="card wide">
+    <h2>AIに相談する（/api/admin/agent/chat）</h2>
+    <p class="hint">--fake 起動時は決まったツールを呼ぶデモ応答、--model 指定時はローカル Ollama で応答します。</p>
+    <form class="row" id="chat-form">
+      <input type="text" id="chat-msg" placeholder="例：今日のシフト見せて / 今日まだ来てない人は？" required>
+      <button type="submit">送信</button>
+    </form>
+    <div class="chips" id="chat-samples"></div>
+    <div class="status" id="chat-status"></div>
+    <div class="list" id="chat-log"></div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+async function api(method, path, body) {
+  const opts = { method, headers: { "Content-Type": "application/json" } };
+  if (body !== undefined) opts.body = JSON.stringify(body);
+  const res = await fetch(path, opts);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  return data;
+}
+
+function el(tag, attrs = {}, text = "") {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") node.className = v;
+    else node.setAttribute(k, v);
+  }
+  if (text) node.textContent = text;
+  return node;
+}
+
+function renderActionButtons(actions, statusEl, onDone) {
+  const wrap = el("div", { class: "actions" });
+  for (const act of actions || []) {
+    const okBtn = el("button", { type: "button", class: "warn" }, `確定する：${act.summary}`);
+    okBtn.addEventListener("click", async () => {
+      try {
+        const res = await api("POST", `/api/admin/agent/actions/${act.id}/confirm`);
+        statusEl.className = "status";
+        statusEl.textContent = `確定しました：${JSON.stringify(res.result)}`;
+        okBtn.disabled = true;
+        cancelBtn.disabled = true;
+        if (onDone) onDone();
+      } catch (e) {
+        statusEl.className = "status err";
+        statusEl.textContent = e.message;
+      }
+    });
+    const cancelBtn = el("button", { type: "button", class: "danger" }, "取り消す");
+    cancelBtn.addEventListener("click", async () => {
+      try {
+        await api("POST", `/api/admin/agent/actions/${act.id}/cancel`);
+        statusEl.className = "status";
+        statusEl.textContent = "取り消しました。";
+        okBtn.disabled = true;
+        cancelBtn.disabled = true;
+        if (onDone) onDone();
+      } catch (e) {
+        statusEl.className = "status err";
+        statusEl.textContent = e.message;
+      }
+    });
+    wrap.append(okBtn, cancelBtn);
+  }
+  return wrap;
+}
+
+async function loadHealth() {
+  const h = await api("GET", "/api/health");
+  $("meta-backend").textContent = `バックエンド: ${h.backend || "default"}`;
+  $("meta-now").textContent = `時刻: ${h.now}`;
+}
+
+async function loadAlerts() {
+  const st = $("alerts-status");
+  const list = $("alerts-list");
+  list.replaceChildren();
+  const fdate = $("forecast-date").value;
+  const qs = fdate ? `?forecast=${encodeURIComponent(fdate)}` : "";
+  try {
+    const data = await api("GET", `/api/admin/agent/alerts${qs}`);
+    const items = data.all || [];
+    st.className = "status";
+    st.textContent = `通知 ${items.length}件（新規 ${data.new.length}件）`;
+    if (!items.length) {
+      list.append(el("p", { class: "hint" }, "現在、対応が必要な通知はありません。"));
+      return;
+    }
+    for (const a of items) {
+      const box = el("div", { class: "item alert" });
+      const head = el("div", { class: "item-head" });
+      head.append(el("span", { class: "badge or" }, a.kind), el("span", {}, a.at));
+      box.append(head, el("p", { class: "item-body" }, a.message));
+      if (a.actions && a.actions.length) {
+        box.append(renderActionButtons(a.actions, st));
+      }
+      list.append(box);
+    }
+  } catch (e) {
+    st.className = "status err";
+    st.textContent = e.message;
+  }
+}
+
+async function runSearch(query, mode) {
+  const st = $("search-status");
+  const list = $("search-results");
+  list.replaceChildren();
+  const t0 = performance.now();
+  try {
+    const data = await api(
+      "GET",
+      `/api/admin/index/search?q=${encodeURIComponent(query)}&mode=${encodeURIComponent(mode)}&top_k=5`
+    );
+    const ms = (performance.now() - t0).toFixed(1);
+    st.className = "status";
+    st.textContent = `${data.hits.length}件ヒット（mode=${data.mode} / ${ms}ms）`;
+    if (!data.hits.length) {
+      list.append(el("p", { class: "hint" }, "該当する記録や文書はありません。"));
+      return;
+    }
+    for (const h of data.hits) {
+      const box = el("div", { class: "item" });
+      const head = el("div", { class: "item-head" });
+      head.append(
+        el("span", { class: "badge" }, h.source || "unknown"),
+        el("span", { class: "item-title" }, h.title || "(無題)")
+      );
+      if (h.doc_id !== undefined) head.append(el("span", { class: "badge" }, `doc_id:${h.doc_id}`));
+      if (h.ref_date) head.append(el("span", { class: "badge" }, `対象日:${h.ref_date}`));
+      if (h.matched_by) head.append(el("span", { class: "badge" }, h.matched_by.join("+")));
+      if (h.score !== undefined) head.append(el("span", {}, `score:${h.score}`));
+      box.append(head, el("p", { class: "item-body" }, h.text || ""));
+      list.append(box);
+    }
+  } catch (e) {
+    st.className = "status err";
+    st.textContent = e.message;
+  }
+}
+
+async function loadDocs() {
+  const list = $("doc-list");
+  list.replaceChildren();
+  try {
+    const data = await api("GET", "/api/admin/index/docs?source=document");
+    for (const d of data.docs || []) {
+      const box = el("div", { class: "item" });
+      const head = el("div", { class: "item-head" });
+      head.append(
+        el("span", { class: "badge" }, `doc_id:${d.id ?? "-"}`),
+        el("span", { class: "item-title" }, d.title),
+        el("span", {}, `chunks:${d.chunk_count ?? 1}`)
+      );
+      if (d.id !== undefined) {
+        const del = el("button", { type: "button", class: "danger" }, "削除");
+        del.style.marginLeft = "auto";
+        del.style.padding = "4px 10px";
+        del.addEventListener("click", async () => {
+          await api("DELETE", `/api/admin/index/docs/${d.id}`);
+          loadDocs();
+        });
+        head.append(del);
+      }
+      box.append(head);
+      list.append(box);
+    }
+  } catch (e) {
+    $("doc-status").className = "status err";
+    $("doc-status").textContent = e.message;
+  }
+}
+
+async function sendChat(msg) {
+  const st = $("chat-status");
+  const log = $("chat-log");
+  st.className = "status";
+  st.textContent = "問い合わせ中...";
+  try {
+    const res = await api("POST", "/api/admin/agent/chat", { message: msg });
+    st.textContent = `使用ツール: ${(res.tools_used || []).join("、") || "なし"}`;
+    const box = el("div", { class: "item" });
+    box.append(
+      el("div", { class: "item-title" }, `店長：${msg}`),
+      el("p", { class: "item-body" }, `AI：${res.text}`)
+    );
+    if (res.pending_actions && res.pending_actions.length) {
+      box.append(renderActionButtons(res.pending_actions, st));
+    }
+    log.prepend(box);
+  } catch (e) {
+    st.className = "status err";
+    st.textContent = e.message;
+  }
+}
+
+$("btn-alerts").addEventListener("click", loadAlerts);
+
+$("search-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  runSearch($("search-q").value.trim(), $("search-mode").value);
+});
+
+$("doc-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const st = $("doc-status");
+  try {
+    const res = await api("POST", "/api/admin/index/docs", {
+      title: $("doc-title").value.trim(),
+      text: $("doc-text").value.trim(),
+    });
+    st.className = "status";
+    st.textContent = `登録しました（status=${res.status || "ok"}）`;
+    $("doc-title").value = "";
+    $("doc-text").value = "";
+    loadDocs();
+  } catch (err) {
+    st.className = "status err";
+    st.textContent = err.message;
+  }
+});
+
+$("chat-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const msg = $("chat-msg").value.trim();
+  if (!msg) return;
+  $("chat-msg").value = "";
+  sendChat(msg);
+});
+
+const searchSamples = [
+  "連続勤務は何日まで？",
+  "ねつが出たら出勤どうなるんやっけ",
+  "2024年12月19日 発熱 出勤停止",
+  "2026年2月1日 恵方巻",
+  "2026年11月24日 欠勤",
+];
+for (const q of searchSamples) {
+  const btn = el("button", { type: "button", class: "chip" }, q);
+  btn.addEventListener("click", () => {
+    $("search-q").value = q;
+    runSearch(q, $("search-mode").value);
+  });
+  $("search-samples").append(btn);
+}
+
+const chatSamples = ["今日のシフト見せて", "今日まだ来てない人は？", "代わりの人探して", "先月の売上見せて"];
+for (const q of chatSamples) {
+  const btn = el("button", { type: "button", class: "chip" }, q);
+  btn.addEventListener("click", () => sendChat(q));
+  $("chat-samples").append(btn);
+}
+
+loadHealth().then(() => {
+  loadAlerts();
+  loadDocs();
+  runSearch("連続勤務は何日まで？", "hybrid");
+}).catch((e) => {
+  $("meta-backend").textContent = `接続エラー: ${e.message}`;
+});
+</script>
+</body>
+</html>

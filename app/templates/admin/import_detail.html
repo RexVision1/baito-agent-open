@@ -1,0 +1,75 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ item.file_name }}{% endblock %}
+{% block content %}
+{% set pv = item.preview %}
+<p><a href="/admin/imports">← 取り込みの一覧</a></p>
+<h1>{{ item.file_name }}</h1>
+<p>{{ item.folder }}{% if item.kind_label %}・{{ item.kind_label }}{% endif %}</p>
+
+{% if item.status == 'error' or item.status == 'skipped' %}
+  <p class="flash err">{{ item.error_detail }}</p>
+{% elif item.status == 'done' %}
+  <p class="flash ok">取り込み済み（{{ item.done_at[:16] | replace('T', ' ') }}）：追加 {{ item.result.new }}件・更新 {{ item.result.update }}件</p>
+{% endif %}
+
+{% if pv %}
+<section class="card">
+  <h2>読み取った内容</h2>
+  <p>全 {{ pv.row_total }}行：追加 {{ pv.summary.new }}・更新 {{ pv.summary.update }}{% if pv.summary.skip %}・取り込まない {{ pv.summary.skip }}{% endif %}{% if pv.summary.error %}・<span class="warn">エラー {{ pv.summary.error }}行（取り込みません）</span>{% endif %}</p>
+  {% if pv.kind == 'sales' %}
+    <p>期間 {{ pv.extra.period_from }}〜{{ pv.extra.period_to }}、合計 {{ "{:,}".format(pv.extra.total_amount) }}円{% if pv.extra.skipped %}（取消・返品 {{ pv.extra.skipped }}行は読み飛ばし）{% endif %}</p>
+    {% if pv.extra.unknown_products %}
+      <p class="warn">未登録の商品（確定すると商品として登録します）：
+        {% for u in pv.extra.unknown_products %}{{ u.name or u.code }}{% if u.code and u.name %}（{{ u.code }}）{% endif %}{{ "、" if not loop.last }}{% endfor %}</p>
+    {% endif %}
+  {% endif %}
+  {% for w in pv.warnings %}<p class="warn">{{ w }}</p>{% endfor %}
+  {% if pv.errors %}
+    <h3>エラーの行</h3>
+    <ul>{% for e in pv.errors[:50] %}<li>{{ e.row }}行目：{{ e.message }}</li>{% endfor %}</ul>
+  {% endif %}
+
+  <table class="list">
+    <thead><tr><th>行</th><th>内容</th><th>扱い</th></tr></thead>
+    <tbody>
+    {% for r in pv.rows[:100] %}
+      <tr>
+        <td>{{ r.row }}</td>
+        <td>
+          {% if pv.kind == 'staff' %}{{ r.staff_no }} {{ r.name }}{% if r.skills %}（{{ r.skills | join('、') }}）{% endif %}
+          {% elif pv.kind == 'day_off' %}{{ r.name }} {{ r.date }} {{ '希望休' if r.kind == 'wish' else '勤務不可' }}
+          {% elif pv.kind == 'pattern' %}{{ r.name }} {{ r.start }}〜{{ r.end }}（休憩{{ r.break }}分）
+          {% elif pv.kind == 'requirement' %}{{ weekdays[r.weekday] }} {{ r.pattern }} {{ r.task or '業務指定なし' }} {{ r.required }}人
+          {% elif pv.kind == 'punch' %}{{ r.name }} {{ r.at[:16] | replace('T', ' ') }} {{ punch_kinds[r.kind] }}（{{ r.reason }}）
+          {% elif pv.kind == 'sales' %}{{ r.sold_at | replace('T', ' ') }} {{ r.name or r.code }} ×{{ r.quantity }} {{ "{:,}".format(r.amount) }}円
+          {% elif pv.kind == 'product' %}{{ r.code or '' }} {{ r.name }} {{ r.category or '' }} {{ r.price if r.price is not none else '' }}円
+          {% endif %}
+        </td>
+        <td>{{ {'new': '追加', 'update': '更新', 'skip': '取り込まない'}[r.action] }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if pv.row_total > 100 %}<p class="note">先頭の100行だけを表示しています。</p>{% endif %}
+</section>
+{% endif %}
+
+{% if item.status == 'waiting' %}
+<section class="card">
+  <h2>取り込む</h2>
+  <form method="post" action="/admin/imports/{{ item.id }}/confirm" class="stack">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    {% if pv and pv.kind == 'sales' and pv.extra.overlaps %}
+      <label class="check"><input type="checkbox" name="replace_overlap" value="1" required>
+        取り込み済みの期間と重なっています（{% for o in pv.extra.overlaps %}{{ o.file_name }} {{ o.period_from }}〜{{ o.period_to }}{{ "、" if not loop.last }}{% endfor %}）。
+        重なる取り込みを取り消してから取り込む</label>
+    {% endif %}
+    <button type="submit">確定して取り込む</button>
+  </form>
+  <form method="post" action="/admin/imports/{{ item.id }}/cancel" onsubmit="return confirm('取り込まずに、ファイルを「エラー」フォルダへ移します。よろしいですか？')">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    <button type="submit" class="secondary">取り込まない</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

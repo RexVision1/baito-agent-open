@@ -1,0 +1,32 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ staff.name }}{% endblock %}
+{% block content %}
+<p><a href="/admin/staff">← スタッフ一覧</a></p>
+<h1>{{ staff.name }}（{{ staff.staff_no }}）</h1>
+
+<section class="card">
+  <h2>基本情報</h2>
+  <form method="post" action="/admin/staff/{{ staff.id }}" class="row">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    <label>スタッフ番号<input name="staff_no" value="{{ staff.staff_no }}" required maxlength="20"></label>
+    <label>氏名<input name="name" value="{{ staff.name }}" required maxlength="40"></label>
+    <label class="check"><input type="checkbox" name="active" value="1" {{ 'checked' if staff.active }}> 有効（退職したら外す）</label>
+    <button type="submit">保存</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>暗証番号の再設定</h2>
+  <p class="note">本人が忘れたとき、またはロックを解除するときに使います。</p>
+  <form method="post" action="/admin/staff/{{ staff.id }}/pin" class="row">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    <label>新しい暗証番号（4〜6桁）<input name="pin" inputmode="numeric" pattern="\d{4,6}" required autocomplete="off"></label>
+    <button type="submit">設定</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>顔</h2>
+  <p>{% if face_count %}登録済み（{{ face_count }}枚）{% else %}未登録{% endif %}　<a href="/admin/staff/{{ staff.id }}/face">顔の登録・削除へ</a></p>
+</section>
+{% endblock %}

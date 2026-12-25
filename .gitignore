@@ -1,0 +1,25 @@
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+.env
+.DS_Store
+# 顔認証のモデル置き場（リポジトリ直下の models/ だけ。app/models/ のテーブル定義は Git に上げる）
+/models/
+data/*
+!data/README.md
+!data/__init__.py
+!data/schema.py
+!data/init_db.py
+!data/service.py
+!data/tests/
+*.db
+*.jpg
+*.png
+sample_data/out/
+.pytest_cache/
+logs/
+backups/
+*.db-wal
+*.db-shm
+*.key
